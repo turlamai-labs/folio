@@ -20,7 +20,7 @@
 
 (define catalog
   (url->string (path->url (path->directory-path (build-path root "locks" "catalog")))))
-(install (list "--auto" "--catalog" catalog) "pollen")
+(install (list "--auto" "--catalog" catalog) "pollen" "cdp")
 
 ;; The lock check runs in this process: the packages above are already
 ;; registered with the package manager.
