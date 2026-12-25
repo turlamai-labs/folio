@@ -317,7 +317,8 @@ HTML
   (define (read-data key)
     (define value (hash-ref config key #f))
     (if (string? value) (call-with-input-file (path->complete-path value) read) value))
-  (hasheq 'directory (read-data 'directory) 'anchors (read-data 'anchors)))
+  (hasheq 'directory (read-data 'directory)
+          'anchors (or (read-data 'anchors) (hash))))
 
 (define (read-chapter-index root)
   (define index
