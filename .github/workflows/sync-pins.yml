@@ -34,9 +34,9 @@ jobs:
             echo "::notice title=No sync token::FOLIO_SYNC_TOKEN is not set; the books keep their pin."
             exit 0
           fi
-          echo "has-token=1" >> "$GITHUB_OUTPUT"
+          echo "has_token=1" >> "$GITHUB_OUTPUT"
       - name: Point the book at this commit
-        if: ${{ steps.token.outputs.has-token == '1' }}
+        if: ${{ steps.token.outputs.has_token == '1' }}
         env:
           GH_TOKEN: ${{ secrets.FOLIO_SYNC_TOKEN }}
           BOOK: ${{ matrix.book }}
