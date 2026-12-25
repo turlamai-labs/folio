@@ -34,7 +34,8 @@ Windows 下把第一行换成 `racket scripts/install.rkt`。
 对 `--check-host` 指定的每个域名逐条给出参考性的联网结果。
 
 三本书都在 CI 中使用完整 Git 提交锁定 Folio。[共享构建动作](.github/actions/build-book/action.yml)
-会构建两次、比较生成结果，并在 Chromium 中验证阅读器。API 与配置见[架构文档](design/ARCHITECTURE.md)。
+会构建两次、比较生成结果，并在 Chromium 中验证阅读器。每次推送 `main` 都会为组织里的每本书开一个
+更新锁定提交的 pull request；该流程需要 `FOLIO_SYNC_TOKEN` secret。API 与配置见[架构文档](design/ARCHITECTURE.md)。
 
 ## 阅读器与无障碍
 

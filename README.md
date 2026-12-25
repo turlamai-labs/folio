@@ -46,7 +46,9 @@ result per link for each host named with `--check-host`.
 
 Pin Folio by the full Git commit in CI. The included
 [`build-book` action](.github/actions/build-book/action.yml) builds twice,
-compares both output trees and exercises the reader in Chromium. For API and
+compares both output trees and exercises the reader in Chromium. Each push to
+`main` opens or updates one pull request per book in the organization with the
+new pin; that workflow needs the `FOLIO_SYNC_TOKEN` secret. For API and
 manifest details see [Architecture](design/ARCHITECTURE.md).
 
 ## Reader and accessibility
