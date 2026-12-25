@@ -1,0 +1,67 @@
+name: Propagate the pinned commit to the books
+
+# Every book pins Folio by commit in its workflow, README and scripts. When
+# main moves, this workflow points each book at the new commit and opens or
+# updates one pull request per book. FOLIO_SYNC_TOKEN is a fine-grained token
+# with contents and pull-requests write access to the book repositories.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        book: [firmware, fundamentals, racket-programming]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: Bogdanp/setup-racket@2466913449df77df2bad149d1f2fc4e1ea4795dd # v1.15
+        with:
+          version: '9.3'
+          distribution: minimal
+      - name: Check for the sync token
+        id: token
+        env:
+          FOLIO_SYNC_TOKEN: ${{ secrets.FOLIO_SYNC_TOKEN }}
+        run: |
+          if [ -z "$FOLIO_SYNC_TOKEN" ]; then
+            echo "::notice title=No sync token::FOLIO_SYNC_TOKEN is not set; the books keep their pin."
+            exit 0
+          fi
+          echo "has-token=1" >> "$GITHUB_OUTPUT"
+      - name: Point the book at this commit
+        if: ${{ steps.token.outputs.has-token == '1' }}
+        env:
+          GH_TOKEN: ${{ secrets.FOLIO_SYNC_TOKEN }}
+          BOOK: ${{ matrix.book }}
+          COMMIT: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          git clone -q "https://x-access-token:${GH_TOKEN}@github.com/turlamai-labs/${BOOK}.git" book
+          cd book
+          git remote set-head -a origin
+          base=$(git symbolic-ref --short refs/remotes/origin/HEAD | sed 's@^origin/@@')
+          git checkout -q -B folio/pin "origin/${base}"
+          git config user.name turlamai
+          git config user.email turlamai@users.noreply.github.com
+          racket "${GITHUB_WORKSPACE}/scripts/sync-pins.rkt" . "$COMMIT"
+          if git diff --quiet; then
+            echo "The book already pins $COMMIT."
+            exit 0
+          fi
+          git commit -q -am "Pin Folio at $COMMIT"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/turlamai-labs/${BOOK}.git" folio/pin
+          gh pr create --repo "turlamai-labs/${BOOK}" --base "$base" --head folio/pin \
+            --title "Pin Folio at ${COMMIT:0:12}" \
+            --body "Points this book at Folio ${COMMIT}.
+
+          Compare: https://github.com/turlamai-labs/folio/compare/${COMMIT}^...${COMMIT}
+
+          Opened by the Folio sync workflow; the branch is force-pushed whenever main moves." \
+            2>/dev/null || echo "The pull request already exists and now shows this commit."
