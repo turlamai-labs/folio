@@ -18,6 +18,7 @@ raco folio --manifest examples/quickstart/folio.rktd check
 python3 -m http.server 8765 --directory dist
 ```
 
+On Windows run `racket scripts/install.rkt` instead of `scripts/install`.
 Visit `http://127.0.0.1:8765/`. The quickstart is a two-chapter Chinese sample.
 The installer uses this repository's catalog snapshot and checks the installed
 commits. If your existing Racket environment has conflicting packages, set
@@ -33,8 +34,15 @@ The manifest's `stage` module writes Pollen sources into `(publication-root)`
 and calls `write-chapter-index` with book metadata and entries. The build
 renders the files, assigns stable passage IDs for a given manuscript, verifies
 the output, and emits a static directory for any static host. A manifest may
-copy public files and supply a book-specific verifier. Keep route shape, legacy
-redirects and content-specific rules in the book repository. For a long book, the optional `grouped-directory` renderer provides nested, keyboard-operable homepage groups without JavaScript; each chapter must be assigned exactly once. Existing flat directories remain supported.
+copy public files and supply a book-specific verifier. Folio also renders the
+grouped homepage directory (`directory`), the pages for moved routes
+(`redirects`) and the former heading anchors (`anchors`) of a book, and keeps
+all three in check. Route shape and content-specific rules stay in the book
+repository. Existing flat directories remain supported.
+
+`raco folio links --destination links.json --site https://example.org/` writes
+the external link inventory of a built publication, with one advisory network
+result per link for each host named with `--check-host`.
 
 Pin Folio by the full Git commit in CI. The included
 [`build-book` action](.github/actions/build-book/action.yml) builds twice,

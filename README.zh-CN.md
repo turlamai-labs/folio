@@ -16,6 +16,7 @@ raco folio --manifest examples/quickstart/folio.rktd check
 python3 -m http.server 8765 --directory dist
 ```
 
+Windows 下把第一行换成 `racket scripts/install.rkt`。
 打开 `http://127.0.0.1:8765/` 试读两章中文示例。安装脚本使用仓库锁定的包目录，并校验
 实际安装的提交。已有 Racket 环境如有包冲突，请为安装与使用设置同一个新的绝对路径
 `PLTUSERHOME`。通过 `--output` 可指定尚未创建的输出目录。构建失败时，该路径不会留下半成品。
@@ -25,9 +26,14 @@ python3 -m http.server 8765 --directory dist
 以[示例配置](examples/quickstart/folio.rktd)和[预处理模块](examples/quickstart/stage.rkt)为起点。
 配置中的 `stage` 模块把 Pollen 源写到 `(publication-root)`，再调用 `write-chapter-index`
 记录书籍元信息和章节。构建会渲染章节、为给定版本的正文建立段落锚点、核验结果并产出可部署到
-静态托管的目录。可以在配置中声明公共资产与书籍专用检查。章节路径、旧链接重定向和内容规则由各书维护。长书可选用 `grouped-directory` 生成原生可折叠的多级首页目录，无需 JavaScript，确保每章恰好归属一次。原有平铺目录仍受支持。
+静态托管的目录。可以在配置中声明公共资产与书籍专用检查。首页分组目录（`directory`）、
+旧地址跳转页（`redirects`）和旧标题锚点（`anchors`）由 Folio 统一生成并校验；章节路径和
+内容规则仍由各书维护。原有平铺目录仍受支持。
 
-两本书都在 CI 中使用完整 Git 提交锁定 Folio。[共享构建动作](.github/actions/build-book/action.yml)
+`raco folio links --destination links.json --site https://example.org/` 输出已构建书站的外链清单，
+对 `--check-host` 指定的每个域名逐条给出参考性的联网结果。
+
+三本书都在 CI 中使用完整 Git 提交锁定 Folio。[共享构建动作](.github/actions/build-book/action.yml)
 会构建两次、比较生成结果，并在 Chromium 中验证阅读器。API 与配置见[架构文档](design/ARCHITECTURE.md)。
 
 ## 阅读器与无障碍

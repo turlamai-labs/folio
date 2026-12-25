@@ -193,7 +193,10 @@ try {
     await page.goto(new URL(config.volume, base).href);
     assert.ok(await page.locator('main ol a').count() > 0);
   }
-  for (const [from, to] of Object.entries(config.redirects || {})) {
+  const bookConfig = await page.evaluate(() => window.BOOK_CONFIG);
+  // Redirects declared in the manifest reach the reader through the index;
+  // a test configuration may list further routes.
+  for (const [from, to] of Object.entries({ ...(bookConfig.redirects || {}), ...(config.redirects || {}) })) {
     await page.goto(new URL(from, base).href);
     await page.waitForURL(new URL(to, base).href);
   }
