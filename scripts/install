@@ -1,10 +1,4 @@
 #!/usr/bin/env bash
 set -euo pipefail
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-racket -e '(unless (equal? (version) "9.3") (raise-user-error (quote folio) "Racket 9.3 is required for the locked toolchain"))'
-raco pkg install --batch --no-docs --skip-installed --auto --catalog "file://$root/locks/catalog/" pollen
-racket "$root/scripts/check-lock.rkt"
-raco pkg install --batch --no-docs --skip-installed --deps fail --link --name folio "$root"
-racket -e '(define source (vector-ref (current-command-line-arguments) 0))
-  (unless (equal? (simplify-path (collection-path "folio") #t) (simplify-path (build-path source "folio") #t))
-    (raise-user-error (quote folio) "another checkout of Folio is installed; use a fresh PLTUSERHOME"))' -- "$root"
+exec racket "$root/scripts/install.rkt" "$@"

@@ -22,7 +22,7 @@ jobs:
         with:
           node-version: '22.22.0'
       - run: scripts/install
-      - run: raco test folio/private/passages.rkt folio/tables.rkt folio/publication.rkt
+      - run: raco test folio/private/passages.rkt folio/tables.rkt folio/publication.rkt folio/links.rkt
       - name: Build and compare two independent publications
         run: |
           raco folio --manifest examples/quickstart/folio.rktd build
