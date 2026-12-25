@@ -270,7 +270,8 @@
   (define navigate (cdp 'cdp-navigate))
   (define call (cdp 'cdp-call))
   (define wait (cdp 'cdp-wait))
-  (with-cdp
+  ;; The sandbox is unavailable in some containers that run the exporter.
+  (with-cdp #:args '("--no-sandbox")
    (lambda (c)
      (define frame (navigate c (url->string (path->url (build-path root "index.html")))))
      (call c "Page.setDocumentContent" (hasheq 'frameId frame 'html html))
