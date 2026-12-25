@@ -1,12 +1,11 @@
 #lang racket/base
-(require racket/cmdline racket/runtime-path racket/system "publication.rkt" "links.rkt")
+(require racket/cmdline racket/file racket/system "publication.rkt" "links.rkt" "export.rkt")
 (define manifest "folio.rktd")
 (define output "dist")
 (define export-format #f)
 (define destination #f)
 (define site #f)
 (define hosts '())
-(define-runtime-path exporter "../tools/export-book.mjs")
 (command-line
  #:program "raco folio"
  #:once-each
@@ -24,10 +23,8 @@
    [(export)
     (unless (and (member export-format '("pdf" "epub")) destination)
       (raise-user-error 'folio "export requires --format pdf|epub and --destination <file>"))
-    (define node (find-executable-path "node"))
-    (unless node (raise-user-error 'folio "export requires Node.js and the optional export tools"))
-    (unless (system* node exporter export-format output destination)
-      (raise-user-error 'folio "export failed"))]
+    (check (not (file-exists? destination)) "export destination already exists: ~a" destination)
+    (export-book (path->complete-path output) export-format (path->complete-path destination))]
    [(links)
     (unless destination
       (raise-user-error 'folio "links requires --destination <file.json>"))

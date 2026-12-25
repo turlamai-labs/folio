@@ -4,12 +4,9 @@
 并把跨章节链接和锚点转换为书内链接。书站工具栏和反馈控件不进入导出文件。
 工具会嵌入本地图片，远程图片请在导出前纳入书籍资产。
 
-在安装 Folio 时使用的源码仓中安装可选的 Node.js 工具和锁定的 Chromium：
-
-```sh
-npm ci
-npx playwright install chromium
-```
+导出工具是 Folio 的一部分，用 Racket 实现，不依赖 Node.js。PDF 由本机已安装的
+Chromium 系浏览器（Chrome、Edge 或 Chromium）打印，`scripts/install` 会装好驱动它的
+`cdp` 包；找不到浏览器时可用 `CDP_BROWSER` 指定可执行文件。
 
 EPUB 需要 Pandoc 3.8.3。若终端找不到 Pandoc，可用 `FOLIO_PANDOC` 指定可执行文件。
 导出中文 PDF 时，系统需要安装中文字体。

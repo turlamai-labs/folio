@@ -15,6 +15,8 @@ curl -fsSL --connect-timeout 10 --max-time 100 --retry 2 "https://github.com/w3c
   unzip -q "$epubcheck_archive"
 )
 export FOLIO_PANDOC="$scratch/pandoc-3.8.3/bin/pandoc"
+# The PDF exporter drives the Chromium that the browser tests installed.
+export CDP_BROWSER="$(find "$HOME/.cache/ms-playwright" -type f -name chrome | head -n 1)"
 raco folio --format pdf --destination "$scratch/quickstart.pdf" export
 raco folio --format epub --destination "$scratch/quickstart.epub" export
 node --input-type=module - "$scratch/quickstart.pdf" <<'JS'
