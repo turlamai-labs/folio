@@ -331,10 +331,17 @@ HTML
   (define-values (indexed entries) (read-chapter-index root))
   (define redirects (redirect-table config))
   (define anchors (hash-ref layout 'anchors (hash)))
+  ;; A reader that keeps legacy reading state takes the aliases from the
+  ;; manifest redirects, so a book names each historical address once.
   (define with-redirects
     (if (null? redirects)
         indexed
-        (hash-set indexed 'redirects (redirects->hash redirects))))
+        (let ([table (redirects->hash redirects)])
+          (define indexed-with-legacy
+            (if (hash? (hash-ref indexed 'legacy #f))
+                (hash-set indexed 'legacy (hash-set (hash-ref indexed 'legacy) 'aliases table))
+                indexed))
+          (hash-set indexed-with-legacy 'redirects table))))
   (define reindexed
     (for/list ([entry (in-list entries)])
       (define page (chapter-file root entry))
