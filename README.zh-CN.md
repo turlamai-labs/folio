@@ -30,7 +30,7 @@ Windows 下把第一行换成 `racket scripts/install.rkt`。
 旧地址跳转页（`redirects`）和旧标题锚点（`anchors`）由 Folio 统一生成并校验；章节路径和
 内容规则仍由各书维护。原有平铺目录仍受支持。
 
-`raco folio links --destination links.json --site https://example.org/` 输出已构建书站的外链清单，
+`raco folio --destination links.json --site https://example.org/ links` 输出已构建书站的外链清单（站点默认取书站的 CNAME），
 对 `--check-host` 指定的每个域名逐条给出参考性的联网结果。
 
 三本书都在 CI 中使用完整 Git 提交锁定 Folio。[共享构建动作](.github/actions/build-book/action.yml)

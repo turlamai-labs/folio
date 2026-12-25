@@ -40,9 +40,10 @@ grouped homepage directory (`directory`), the pages for moved routes
 all three in check. Route shape and content-specific rules stay in the book
 repository. Existing flat directories remain supported.
 
-`raco folio links --destination links.json --site https://example.org/` writes
-the external link inventory of a built publication, with one advisory network
-result per link for each host named with `--check-host`.
+`raco folio --destination links.json --site https://example.org/ links` writes
+the external link inventory of a built publication (the site defaults to the
+publication CNAME), with one advisory network result per link for each host
+named with `--check-host`.
 
 Pin Folio by the full Git commit in CI. The included
 [`build-book` action](.github/actions/build-book/action.yml) builds twice,
