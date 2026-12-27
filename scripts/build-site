@@ -14,7 +14,17 @@ git -C "$scratch" fetch -q --depth=1 https://github.com/turlamai-labs/site-kit.g
 git -C "$scratch" checkout -q --detach "$kit_rev"
 mkdir -p "$output"
 cp "$root/site/"{index.html,site.css,site.js,CNAME,site-kit.version} "$output/"
-cp -R "$scratch/dist/." "$output/"
+mkdir -p "$output/fonts"
+cp "$scratch/dist/fonts/"*.woff2 "$output/fonts/"
+# Stamp the engine and styles exactly as site-kit sync.sh does, so the
+# family drift check sees the same bytes as every other family site.
+kit_version=$(cat "$scratch/VERSION")
+for f in family.css family.js; do
+    {
+        echo "/* site-kit v$kit_version — generated from github.com/turlamai-labs/site-kit; do not edit per-site. */"
+        cat "$scratch/dist/$f"
+    } > "$output/$f"
+done
 cp "$scratch/LICENSE" "$output/LICENSE-site-kit.txt"
 raco folio --manifest "$root/examples/quickstart/folio.rktd" --output "$output/demo" build
 touch "$output/.nojekyll"
