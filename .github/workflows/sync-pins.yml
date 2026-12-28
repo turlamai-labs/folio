@@ -7,6 +7,7 @@ name: Propagate the pinned commit to the books
 
 on:
   push:
+    paths-ignore: [".github/workflows/**"]
     branches: [main]
   workflow_dispatch:
 
